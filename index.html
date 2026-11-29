@@ -214,7 +214,7 @@ footer p{margin:0 0 .6rem;max-width:62em}
     </div>
     <figure class="phone">
       <div class="phone-frame"><div class="phone-in" id="featured"></div></div>
-      <figcaption><strong id="featured-title"></strong>Most-watched drop on the channel</figcaption>
+      <figcaption><strong id="featured-title"></strong>Today's featured drop</figcaption>
     </figure>
   </div>
 </section>
@@ -315,9 +315,15 @@ footer p{margin:0 0 .6rem;max-width:62em}
 
 <script>
 (function(){
-  // Public Shorts, newest first. To add a new drop: put a line at the top of this list.
+  // Public Shorts, newest / most viral first.
+  // The hero phone on the right always shows SHORTS[0], unless FEATURED is set to a video ID.
+  // Daily update: add new Public, claim-free Shorts at the top, and put today's best-traction clip first.
   // lane: gaming | sports | viral | funny   (add "podcast" once those clips exist)
   var SHORTS = [
+    ["krfziX_lC3g","NBA Players Refused To Let Go 💀","0:19","sports"],
+    ["_9Anq9TxQEQ","They Fought Before Kickoff… Then This Happened","0:21","sports"],
+    ["XiwmXaCNrhQ","Valkyrae vs NickEh30: Did He Go Too Far?","0:28","gaming"],
+    ["pftw1T25LsE","Don't Stream and Drive","0:17","viral"],
     ["egdQDVkCykE","He Broke Down Outside Twin Peaks… So He Made a Video for His Wife 😂","0:33","funny"],
     ["IVJABn0TrrM","This Dog Plays Goalie Like a Pro… Then Makes His Move 🏒🐕","0:18","funny"],
     ["IQpovmiVgHU","Husky Is Completely Out of It After the Vet 😂🐶","0:22","funny"],
@@ -359,7 +365,8 @@ footer p{margin:0 0 .6rem;max-width:62em}
     ["DkZ1vbqcTEw","GTA 6 Launch Week: The Funniest Streamer Moments","8:55"],
     ["Mc1rR1usH-w","Best CoD & Warzone Streamer Moments This Week (Camy Lost to a TRAIN) 😭","8:11"]
   ];
-  var FEATURED = "0t0Jojs5ZD8";
+  // Featured hero. null = first item in SHORTS (the usual daily update). Or set to a video ID to pin a clip.
+  var FEATURED = null;
   var LANES = {all:"All",gaming:"Gaming",sports:"Sports",viral:"Viral",funny:"Funny"};
   var PAGE = 12, shown = PAGE, lane = "all";
 
@@ -370,9 +377,18 @@ footer p{margin:0 0 .6rem;max-width:62em}
     f.title=title; f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";
     return f;
   }
+  function thumbSrc(id, kind){
+    return "https://i.ytimg.com/vi/"+encodeURIComponent(id)+"/"+kind+".jpg";
+  }
+  function onThumbError(img){
+    var src = img.getAttribute("src") || "";
+    if (src.indexOf("maxresdefault") >= 0) img.src = src.replace("maxresdefault", "hqdefault");
+    else if (src.indexOf("hqdefault") >= 0) img.src = src.replace("hqdefault", "oar2");
+    else img.onerror = null;
+  }
   function thumbBtn(id,title,dur){
     return '<button class="thumb" type="button" data-id="'+esc(id)+'" aria-label="Play: '+esc(title)+'">'+
-      '<img src="https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">'+
+      '<img src="'+thumbSrc(id,"maxresdefault")+'" alt="" loading="lazy" width="480" height="360" onerror="onThumbError(this)">'+
       '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg></span>'+
       '<span class="dur">'+esc(dur)+'</span></button>';
   }
@@ -422,10 +438,6 @@ footer p{margin:0 0 .6rem;max-width:62em}
   // long-form
   var longEl=document.getElementById("long");
   longEl.innerHTML = LONG.map(function(s){return '<li class="clip">'+thumbBtn(s[0],s[1],s[2])+'<h3>'+esc(s[1])+'</h3></li>'}).join("");
-  longEl.querySelectorAll("img").forEach(function(i){
-    i.onerror=function(){this.onerror=null;this.src=this.src.replace("maxresdefault","hqdefault")};
-    i.src=i.src.replace("hqdefault","maxresdefault");
-  });
   bindPlay(longEl);
 
   // submit form -> mailto
